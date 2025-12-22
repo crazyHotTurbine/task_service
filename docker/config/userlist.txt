@@ -1,0 +1,2 @@
+"replication_user" "md5bd2c5363e7b8e9f3db48f826b3d0d585"
+"stats_user" "md5d8a0c3d2c8a0c3d2c8a0c3d2c8a0c3d2"

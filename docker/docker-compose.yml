@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  postgres-master:
+    image: postgres:17
+    container_name: pg-master
+    hostname: pg-master
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: replication_user
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: tasks
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pg_data/master:/var/lib/postgresql/data
+      - ./config/master:/docker-config:ro
+      - ./scripts/init-master.sh:/docker-entrypoint-initdb.d/init-master.sh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U replication_user -d tasks"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      postgres-net:
+
+  postgres-sync-replica:
+    image: postgres:17
+    container_name: pg-sync-replica
+    hostname: pg-sync-replica
+    restart: unless-stopped
+    ports:
+      - "5433:5432"  
+    environment:
+      POSTGRES_USER: replication_user
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: tasks
+    volumes:
+      - ./pg_data/sync_replica:/var/lib/postgresql/data
+      - ./config/sync_replica:/docker-config:ro
+      - ./scripts/init-replica.sh:/docker-entrypoint-initdb.d/init-replica.sh
+    depends_on:
+      postgres-master:
+        condition: service_healthy
+    networks:
+      postgres-net:
+
+  postgres-async-replica:
+    image: postgres:17
+    container_name: pg-async-replica
+    hostname: pg-async-replica
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: replication_user
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: tasks
+    ports:
+      - "5434:5432"      
+    volumes:
+      - ./pg_data/async_replica:/var/lib/postgresql/data
+      - ./config/async_replica:/docker-config:ro
+      - ./scripts/init-replica.sh:/docker-entrypoint-initdb.d/init-replica.sh
+    depends_on:
+      postgres-master:
+        condition: service_healthy     
+    networks:
+      postgres-net:
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    container_name: pgbouncer
+    hostname: pgbouncer
+    restart: unless-stopped
+    ports:
+      - "6432:6432"
+    volumes:
+      - ./pgbouncer/config/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini
+      - ./pgbouncer/config/userlist.txt:/etc/pgbouncer/userlist.txt
+#    environment:
+#      - DATABASE_URL=postgresql://replication_user:secure_password@postgres-master:5432/tasks
+    depends_on:
+      postgres-master:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgbouncer", "-d", "/etc/pgbouncer/pgbouncer.ini"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      postgres-net:
+
+
+networks:
+  postgres-net:
+    driver: bridge
