@@ -15,9 +15,4 @@ public class TaskDeleteServiceImpl implements TaskDeleteService {
     public long delete(long taskId) {
         return taskRepository.delete(taskId);
     }
-
-    @Override
-    public int cleanUp(int batchSize) {
-        return taskRepository.clean(batchSize);
-    }
 }
