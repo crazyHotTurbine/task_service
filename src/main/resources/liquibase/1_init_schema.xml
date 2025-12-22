@@ -16,5 +16,4 @@
         <sqlFile path="liquibase/sql/3_rate_limits.sql"/>
     </changeSet>
 
-
 </databaseChangeLog>
