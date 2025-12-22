@@ -13,25 +13,9 @@
 
 ## Как запустить
 
-1. Запустить Docker Compose:
-   ```
-   docker compose up --build
-   ```
-   Это создаст `db-master` и `db-replica`.
+1.  В папке docker запустить скрипт start.sh (резвернется кластер БД)
 
 2. Запустить приложение:
-   ```
-   mvn spring-boot:run
-   ```
-   или собрать jar:
-   ```
-   mvn package
-   java -jar target/read-write-replica-0.0.1-SNAPSHOT.jar
-   ```
 
-3. Примеры:
-   - POST http://localhost:8080/api/users  with body `{"name":"Bob"}`
-   - GET  http://localhost:8080/api/users
-
-Replica может немного отставать — это нормально.
+Необходимо добавить тесты!!!
 
