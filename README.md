@@ -1,4 +1,4 @@
-# Read/Write Replica Spring Boot example
+# task_service
 
 Скелет проекта на Java 21 + Spring Boot 3.4 с конфигурацией master/replica PostgreSQL и Liquibase.
 
